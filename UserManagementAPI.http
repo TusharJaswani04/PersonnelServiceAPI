@@ -1,0 +1,85 @@
+@UserManagementAPI_HostAddress = http://localhost:5106
+@BearerToken = techhive-internal-token
+
+GET {{UserManagementAPI_HostAddress}}/
+Accept: application/json
+
+###
+
+GET {{UserManagementAPI_HostAddress}}/health
+Accept: application/json
+
+###
+
+GET {{UserManagementAPI_HostAddress}}/api/users/
+Accept: application/json
+Authorization: Bearer {{BearerToken}}
+
+###
+
+GET {{UserManagementAPI_HostAddress}}/api/users/99
+Accept: application/json
+Authorization: Bearer {{BearerToken}}
+
+###
+
+POST {{UserManagementAPI_HostAddress}}/api/users/
+Content-Type: application/json
+Authorization: Bearer {{BearerToken}}
+
+{
+	"firstName": "Jordan",
+	"lastName": "Nguyen",
+	"email": "jordan.nguyen@techhive.local",
+	"department": "IT",
+	"role": "Support Engineer"
+}
+
+###
+
+PUT {{UserManagementAPI_HostAddress}}/api/users/1
+Content-Type: application/json
+Authorization: Bearer {{BearerToken}}
+
+{
+	"firstName": "Aisha",
+	"lastName": "Coleman",
+	"email": "aisha.coleman@techhive.local",
+	"department": "HR",
+	"role": "Senior Manager"
+}
+
+###
+
+DELETE {{UserManagementAPI_HostAddress}}/api/users/2
+Authorization: Bearer {{BearerToken}}
+
+###
+
+POST {{UserManagementAPI_HostAddress}}/api/users/
+Content-Type: application/json
+Authorization: Bearer invalid-token
+
+{
+	"firstName": "Bad",
+	"lastName": "Token",
+	"email": "bad.token@techhive.local",
+	"department": "IT",
+	"role": "Analyst"
+}
+
+###
+
+POST {{UserManagementAPI_HostAddress}}/api/users/
+Content-Type: application/json
+Authorization: Bearer {{BearerToken}}
+
+{
+	"firstName": "",
+	"lastName": "",
+	"email": "not-an-email",
+	"department": "",
+	"role": ""
+}
+
+###
