@@ -1,6 +1,6 @@
-namespace UserManagementAPI.Contracts;
+namespace PersonnelServiceAPI.Contracts;
 
-public sealed record UpdateUserRequest(
+public sealed record UpdatePersonRequest(
     string FirstName,
     string LastName,
     string Email,

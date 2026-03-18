@@ -1,39 +1,39 @@
 using System.Collections.Concurrent;
 using System.Threading;
-using UserManagementAPI.Contracts;
-using UserManagementAPI.Models;
+using PersonnelServiceAPI.Contracts;
+using PersonnelServiceAPI.Models;
 
-namespace UserManagementAPI.Services;
+namespace PersonnelServiceAPI.Services;
 
-public sealed class InMemoryUserStore : IUserStore
+public sealed class InMemoryPersonRepository : IPersonRepository
 {
-    private readonly ConcurrentDictionary<int, UserRecord> _users = new();
+    private readonly ConcurrentDictionary<int, PersonRecord> _persons = new();
     private int _currentId;
 
-    public InMemoryUserStore()
+    public InMemoryPersonRepository()
     {
-        SeedUsers();
+        SeedPersons();
     }
 
-    public IReadOnlyCollection<UserRecord> GetAll()
+    public IReadOnlyCollection<PersonRecord> GetAll()
     {
-        return _users.Values
-            .OrderBy(user => user.Id)
+        return _persons.Values
+            .OrderBy(person => person.Id)
             .ToArray();
     }
 
-    public UserRecord? GetById(int id)
+    public PersonRecord? GetById(int id)
     {
-        return _users.GetValueOrDefault(id);
+        return _persons.GetValueOrDefault(id);
     }
 
-    public UserRecord Create(CreateUserRequest request)
+    public PersonRecord Create(CreatePersonRequest request)
     {
-        var userId = Interlocked.Increment(ref _currentId);
+        var personId = Interlocked.Increment(ref _currentId);
         var now = DateTime.UtcNow;
 
-        var user = new UserRecord(
-            userId,
+        var person = new PersonRecord(
+            personId,
             request.FirstName.Trim(),
             request.LastName.Trim(),
             request.Email.Trim(),
@@ -42,18 +42,18 @@ public sealed class InMemoryUserStore : IUserStore
             now,
             now);
 
-        _users[userId] = user;
-        return user;
+        _persons[personId] = person;
+        return person;
     }
 
-    public UserRecord? Update(int id, UpdateUserRequest request)
+    public PersonRecord? Update(int id, UpdatePersonRequest request)
     {
-        if (!_users.TryGetValue(id, out var existingUser))
+        if (!_persons.TryGetValue(id, out var existingPerson))
         {
             return null;
         }
 
-        var updatedUser = existingUser with
+        var updatedPerson = existingPerson with
         {
             FirstName = request.FirstName.Trim(),
             LastName = request.LastName.Trim(),
@@ -63,35 +63,35 @@ public sealed class InMemoryUserStore : IUserStore
             UpdatedAtUtc = DateTime.UtcNow
         };
 
-        _users[id] = updatedUser;
-        return updatedUser;
+        _persons[id] = updatedPerson;
+        return updatedPerson;
     }
 
     public bool Delete(int id)
     {
-        return _users.TryRemove(id, out _);
+        return _persons.TryRemove(id, out _);
     }
 
-    public bool EmailExists(string email, int? excludedUserId = null)
+    public bool EmailExists(string email, int? excludedPersonId = null)
     {
         var normalizedEmail = email.Trim();
-        return _users.Values.Any(user =>
-            user.Id != excludedUserId &&
-            string.Equals(user.Email, normalizedEmail, StringComparison.OrdinalIgnoreCase));
+        return _persons.Values.Any(person =>
+            person.Id != excludedPersonId &&
+            string.Equals(person.Email, normalizedEmail, StringComparison.OrdinalIgnoreCase));
     }
 
-    private void SeedUsers()
+    private void SeedPersons()
     {
-        var seedUsers = new[]
+        var seedPersons = new[]
         {
-            new CreateUserRequest("Aisha", "Coleman", "aisha.coleman@techhive.local", "HR", "Manager"),
-            new CreateUserRequest("Marcus", "Reed", "marcus.reed@techhive.local", "IT", "Administrator"),
-            new CreateUserRequest("Nina", "Patel", "nina.patel@techhive.local", "Finance", "Analyst")
+            new CreatePersonRequest("Aisha", "Coleman", "aisha.coleman@techhive.local", "HR", "Manager"),
+            new CreatePersonRequest("Marcus", "Reed", "marcus.reed@techhive.local", "IT", "Administrator"),
+            new CreatePersonRequest("Nina", "Patel", "nina.patel@techhive.local", "Finance", "Analyst")
         };
 
-        foreach (var seedUser in seedUsers)
+        foreach (var seedPerson in seedPersons)
         {
-            Create(seedUser);
+            Create(seedPerson);
         }
     }
 }

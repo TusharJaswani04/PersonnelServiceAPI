@@ -1,4 +1,4 @@
-namespace UserManagementAPI.Middleware;
+namespace PersonnelServiceAPI.Middleware;
 
 public sealed class RequestResponseLoggingMiddleware
 {

@@ -1,7 +1,7 @@
 using System.Text.Json;
-using UserManagementAPI.Contracts;
+using PersonnelServiceAPI.Contracts;
 
-namespace UserManagementAPI.Middleware;
+namespace PersonnelServiceAPI.Middleware;
 
 public sealed class ExceptionHandlingMiddleware
 {

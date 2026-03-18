@@ -1,4 +1,4 @@
-namespace UserManagementAPI.Options;
+namespace PersonnelServiceAPI.Options;
 
 public sealed class ApiAuthenticationOptions
 {

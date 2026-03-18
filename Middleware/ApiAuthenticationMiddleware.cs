@@ -1,9 +1,9 @@
 using Microsoft.Extensions.Options;
 using System.Text.Json;
-using UserManagementAPI.Contracts;
-using UserManagementAPI.Options;
+using PersonnelServiceAPI.Contracts;
+using PersonnelServiceAPI.Options;
 
-namespace UserManagementAPI.Middleware;
+namespace PersonnelServiceAPI.Middleware;
 
 public sealed class ApiAuthenticationMiddleware
 {

@@ -1,14 +1,14 @@
-using UserManagementAPI.Contracts;
-using UserManagementAPI.Models;
+using PersonnelServiceAPI.Contracts;
+using PersonnelServiceAPI.Models;
 
-namespace UserManagementAPI.Services;
+namespace PersonnelServiceAPI.Services;
 
-public interface IUserStore
+public interface IPersonRepository
 {
-    IReadOnlyCollection<UserRecord> GetAll();
-    UserRecord? GetById(int id);
-    UserRecord Create(CreateUserRequest request);
-    UserRecord? Update(int id, UpdateUserRequest request);
+    IReadOnlyCollection<PersonRecord> GetAll();
+    PersonRecord? GetById(int id);
+    PersonRecord Create(CreatePersonRequest request);
+    PersonRecord? Update(int id, UpdatePersonRequest request);
     bool Delete(int id);
-    bool EmailExists(string email, int? excludedUserId = null);
+    bool EmailExists(string email, int? excludedPersonId = null);
 }

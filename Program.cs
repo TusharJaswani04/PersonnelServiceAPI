@@ -1,15 +1,15 @@
-using UserManagementAPI.Contracts;
-using UserManagementAPI.Middleware;
-using UserManagementAPI.Options;
-using UserManagementAPI.Services;
-using UserManagementAPI.Validation;
+using PersonnelServiceAPI.Contracts;
+using PersonnelServiceAPI.Middleware;
+using PersonnelServiceAPI.Options;
+using PersonnelServiceAPI.Services;
+using PersonnelServiceAPI.Validation;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.Configure<ApiAuthenticationOptions>(
     builder.Configuration.GetSection(ApiAuthenticationOptions.SectionName));
-builder.Services.AddSingleton<IUserStore, InMemoryUserStore>();
+builder.Services.AddSingleton<IPersonRepository, InMemoryPersonRepository>();
 
 var app = builder.Build();
 
@@ -29,7 +29,7 @@ app.UseWhen(
 
 app.MapGet("/", () => Results.Ok(new
 {
-    name = "User Management API",
+    name = "Personnel Service API",
     version = "1.0.0",
     documentation = "/openapi/v1.json",
     health = "/health"
@@ -37,28 +37,28 @@ app.MapGet("/", () => Results.Ok(new
 
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
 
-var usersGroup = app.MapGroup("/api/users");
+var personsGroup = app.MapGroup("/api/persons");
 
-usersGroup.MapGet("/", (IUserStore userStore) => Results.Ok(userStore.GetAll()));
+personsGroup.MapGet("/", (IPersonRepository personRepository) => Results.Ok(personRepository.GetAll()));
 
-usersGroup.MapGet("/{id:int}", (int id, IUserStore userStore) =>
+personsGroup.MapGet("/{id:int}", (int id, IPersonRepository personRepository) =>
 {
-    var user = userStore.GetById(id);
-    return user is null
-        ? Results.NotFound(new ApiErrorResponse("User not found.", new Dictionary<string, string[]>
+    var person = personRepository.GetById(id);
+    return person is null
+        ? Results.NotFound(new ApiErrorResponse("Person not found.", new Dictionary<string, string[]>
         {
-            ["id"] = ["No user exists for the supplied id."]
+            ["id"] = ["No person exists for the supplied id."]
         }))
-        : Results.Ok(user);
+        : Results.Ok(person);
 });
 
-usersGroup.MapPost("/", (CreateUserRequest request, IUserStore userStore) =>
+personsGroup.MapPost("/", (CreatePersonRequest request, IPersonRepository personRepository) =>
 {
-    var errors = UserRequestValidator.Validate(request);
+    var errors = PersonRequestValidator.Validate(request);
 
-    if (userStore.EmailExists(request.Email))
+    if (personRepository.EmailExists(request.Email))
     {
-        errors["email"] = ["A user with this email address already exists."];
+        errors["email"] = ["A person with this email address already exists."];
     }
 
     if (errors.Count > 0)
@@ -66,17 +66,17 @@ usersGroup.MapPost("/", (CreateUserRequest request, IUserStore userStore) =>
         return Results.ValidationProblem(errors);
     }
 
-    var createdUser = userStore.Create(request);
-    return Results.Created($"/api/users/{createdUser.Id}", createdUser);
+    var createdPerson = personRepository.Create(request);
+    return Results.Created($"/api/persons/{createdPerson.Id}", createdPerson);
 });
 
-usersGroup.MapPut("/{id:int}", (int id, UpdateUserRequest request, IUserStore userStore) =>
+personsGroup.MapPut("/{id:int}", (int id, UpdatePersonRequest request, IPersonRepository personRepository) =>
 {
-    var errors = UserRequestValidator.Validate(request);
+    var errors = PersonRequestValidator.Validate(request);
 
-    if (userStore.EmailExists(request.Email, id))
+    if (personRepository.EmailExists(request.Email, id))
     {
-        errors["email"] = ["A user with this email address already exists."];
+        errors["email"] = ["A person with this email address already exists."];
     }
 
     if (errors.Count > 0)
@@ -84,21 +84,21 @@ usersGroup.MapPut("/{id:int}", (int id, UpdateUserRequest request, IUserStore us
         return Results.ValidationProblem(errors);
     }
 
-    var updatedUser = userStore.Update(id, request);
-    return updatedUser is null
-        ? Results.NotFound(new ApiErrorResponse("User not found.", new Dictionary<string, string[]>
+    var updatedPerson = personRepository.Update(id, request);
+    return updatedPerson is null
+        ? Results.NotFound(new ApiErrorResponse("Person not found.", new Dictionary<string, string[]>
         {
-            ["id"] = ["No user exists for the supplied id."]
+            ["id"] = ["No person exists for the supplied id."]
         }))
-        : Results.Ok(updatedUser);
+        : Results.Ok(updatedPerson);
 });
 
-usersGroup.MapDelete("/{id:int}", (int id, IUserStore userStore) =>
-    userStore.Delete(id)
+personsGroup.MapDelete("/{id:int}", (int id, IPersonRepository personRepository) =>
+    personRepository.Delete(id)
         ? Results.NoContent()
-        : Results.NotFound(new ApiErrorResponse("User not found.", new Dictionary<string, string[]>
+        : Results.NotFound(new ApiErrorResponse("Person not found.", new Dictionary<string, string[]>
         {
-            ["id"] = ["No user exists for the supplied id."]
+            ["id"] = ["No person exists for the supplied id."]
         })));
 
 app.Run();

@@ -1,11 +1,11 @@
 using System.Net.Mail;
-using UserManagementAPI.Contracts;
+using PersonnelServiceAPI.Contracts;
 
-namespace UserManagementAPI.Validation;
+namespace PersonnelServiceAPI.Validation;
 
-public static class UserRequestValidator
+public static class PersonRequestValidator
 {
-    public static Dictionary<string, string[]> Validate(CreateUserRequest request)
+    public static Dictionary<string, string[]> Validate(CreatePersonRequest request)
     {
         return ValidateFields(
             request.FirstName,
@@ -15,7 +15,7 @@ public static class UserRequestValidator
             request.Role);
     }
 
-    public static Dictionary<string, string[]> Validate(UpdateUserRequest request)
+    public static Dictionary<string, string[]> Validate(UpdatePersonRequest request)
     {
         return ValidateFields(
             request.FirstName,

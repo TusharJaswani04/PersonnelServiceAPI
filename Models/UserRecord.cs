@@ -1,6 +1,6 @@
-namespace UserManagementAPI.Models;
+namespace PersonnelServiceAPI.Models;
 
-public sealed record UserRecord(
+public sealed record PersonRecord(
     int Id,
     string FirstName,
     string LastName,

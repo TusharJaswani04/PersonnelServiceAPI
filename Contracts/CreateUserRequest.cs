@@ -1,6 +1,6 @@
-namespace UserManagementAPI.Contracts;
+namespace PersonnelServiceAPI.Contracts;
 
-public sealed record CreateUserRequest(
+public sealed record CreatePersonRequest(
     string FirstName,
     string LastName,
     string Email,
